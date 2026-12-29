@@ -1,37 +1,36 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+const STORAGE_KEY = 'theme';
+
+@Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly storageKey = 'theme';
+  readonly isDark = signal(initialTheme());
 
   constructor() {
-    this.initializeTheme();
-  }
-
-  private initializeTheme(): void {
-    const savedTheme = localStorage.getItem(this.storageKey);
-
-    if (savedTheme === 'dark') {
-      document.body.classList.add('dark-theme');
-    } else if (savedTheme === 'light') {
-      document.body.classList.remove('dark-theme');
-    } else {
-      // Якщо тема не збережена, перевіряємо системну
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) {
-        document.body.classList.add('dark-theme');
-        localStorage.setItem(this.storageKey, 'dark');
-      } else {
-        document.body.classList.remove('dark-theme');
-        localStorage.setItem(this.storageKey, 'light');
-      }
-    }
+    this.apply();
   }
 
   toggle(): void {
-    const isDark = document.body.classList.toggle('dark-theme');
-    localStorage.setItem(this.storageKey, isDark ? 'dark' : 'light');
+    this.isDark.update((dark) => !dark);
+    this.apply();
+    try {
+      localStorage.setItem(STORAGE_KEY, this.isDark() ? 'dark' : 'light');
+    } catch {
+      // Без сховища тема діє до перезавантаження сторінки.
+    }
   }
+
+  private apply(): void {
+    document.documentElement.dataset['theme'] = this.isDark() ? 'dark' : 'light';
+  }
+}
+
+function initialTheme(): boolean {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return saved === 'dark';
+  } catch {
+    // Далі беремо системну тему.
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }

@@ -1,0 +1,9 @@
+.day { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-top: 1px solid var(--line); }
+.day h2 { position: sticky; top: 92px; align-self: start; margin: 0; font-size: 1rem; }
+.num { display: block; font-size: 3rem; line-height: 1; margin-bottom: 6px; }
+small { display: block; font: 400 .925rem var(--body); color: var(--muted); }
+@media (max-width: 700px) {
+  .day { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .day h2 { position: static; }
+  .num { display: inline; font-size: 1.75rem; }
+}

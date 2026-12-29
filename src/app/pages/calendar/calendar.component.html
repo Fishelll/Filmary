@@ -1,0 +1,26 @@
+<div class="wrap page">
+  <h1>Найближчі прем'єри</h1>
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="grid" aria-label="Завантаження">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {<div class="skeleton"></div>}
+      </div>
+    }
+    @case ('error') {
+      <app-state-message heading="Не вдалося завантажити прем'єри" text="Перевірте з'єднання і спробуйте ще раз."
+        action="Спробувати ще раз" (act)="retry()" />
+    }
+    @default {
+      @for (day of days(); track day.date) {
+        <section class="day">
+          <h2><span class="num">{{ day.date | date: 'd' }}</span> {{ day.date | date: 'MMMM' }}<small>{{ day.date | date: 'EEEE' }}</small></h2>
+          <div class="grid">
+            @for (movie of day.movies; track movie.id) {<app-movie-card [movie]="movie" [fullDate]="true" />}
+          </div>
+        </section>
+      } @empty {
+        <app-state-message heading="Прем'єр поки немає" text="TMDB ще не опублікувала нових дат." />
+      }
+    }
+  }
+</div>

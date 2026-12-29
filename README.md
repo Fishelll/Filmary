@@ -1,59 +1,42 @@
-# MovieCatalog
+# Filmary
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.11.
+Каталог фільмів українською мовою на Angular 19 і TMDB API.
 
-## Development server
+## Можливості
 
-To start a local development server, run:
+- Пошук за назвою, фільтри за жанром і роком, сортування. Фільтри зберігаються в адресі, тож результат можна надіслати посиланням.
+- Сторінка фільму: опис, трейлер, актори, схожі фільми та відгуки.
+- Календар прем'єр, згрупований за датою.
+- «Мій список» зберігається у браузері без реєстрації.
+- Світла й темна теми, адаптація під телефон.
+- Стани завантаження, помилки з повтором і порожнього результату.
 
-```bash
-ng serve
-```
+## Технічні рішення
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Standalone-компоненти, signals, RxJS і ліниве завантаження сторінок.
+- `switchMap` скасовує застарілі запити, а пошук чекає, доки користувач перестане друкувати.
+- Пошук TMDB не фільтрує за жанром. Застосунок переглядає перші 5 сторінок результатів і відбирає жанр сам.
+- Відгуки виводяться як текст, тому чужий HTML не виконується.
+- Без UI-бібліотек: власні стилі на CSS Grid і змінних.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Запуск
 
 ```bash
-ng build
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Застосунок відкриється на `http://localhost:4200`. Ключ TMDB лежить у `src/environments/environment.ts`, свій можна отримати [на сайті TMDB](https://www.themoviedb.org/settings/api).
 
 ```bash
-ng test
+npm test
+npm run build
 ```
 
-## Running end-to-end tests
+## Публікація
 
-For end-to-end (e2e) testing, run:
+`.github/workflows/deploy.yml` збирає сайт і публікує його на GitHub Pages після кожного оновлення `master`. Один раз увімкніть це в **Settings → Pages → Source: GitHub Actions**.
 
-```bash
-ng e2e
-```
+---
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+This product uses the TMDB API but is not endorsed or certified by TMDB.

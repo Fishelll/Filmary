@@ -1,0 +1,86 @@
+@if (movie(); as film) {
+  <section class="top" [class.plain]="!film.backdrop_path">
+    @if (film.backdrop_path) {
+      <img class="backdrop" [src]="'https://image.tmdb.org/t/p/w1280' + film.backdrop_path" alt="" />
+    }
+    <div class="wrap intro">
+      @if (film.poster_path) {
+        <img class="poster" [src]="'https://image.tmdb.org/t/p/w500' + film.poster_path" [alt]="'Постер: ' + film.title" width="500" height="750" />
+      }
+      <div class="text">
+        <h1>{{ film.title }}</h1>
+        @if (film.tagline) {<p class="tagline">{{ film.tagline }}</p>}
+        <p>{{ film.overview || 'Опису українською поки немає.' }}</p>
+        <button type="button" class="btn" [attr.aria-pressed]="watchlist.has(film.id)" (click)="watchlist.toggle(film)">
+          {{ watchlist.has(film.id) ? 'Прибрати зі списку' : 'Додати до списку' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page">
+    <dl class="facts">
+      @if (film.vote_count) {<div><dt>Рейтинг</dt><dd>{{ film.vote_average | number: '1.1-1' }} з 10</dd></div>}
+      @if (film.release_date) {<div><dt>Прем'єра</dt><dd>{{ film.release_date | date: 'd MMMM yyyy' }}</dd></div>}
+      @if (runtime()) {<div><dt>Тривалість</dt><dd>{{ runtime() }}</dd></div>}
+      @if (film.genres.length) {
+        <div><dt>Жанри</dt><dd>@for (genre of film.genres; track genre.id) {{{ genre.name }}{{ $last ? '' : ', ' }}}</dd></div>
+      }
+      @if (countries()) {<div><dt>Країни</dt><dd>{{ countries() }}</dd></div>}
+      @if (film.budget) {<div><dt>Бюджет</dt><dd>{{ film.budget | currency: 'USD' : 'symbol-narrow' : '1.0-0' }}</dd></div>}
+    </dl>
+
+    @if (trailerUrl(); as url) {
+      <section>
+        <h2>Трейлер</h2>
+        <iframe class="trailer" [src]="url" [title]="'Трейлер: ' + film.title" loading="lazy" allow="fullscreen; picture-in-picture"></iframe>
+      </section>
+    }
+
+    @if (cast().length) {
+      <section>
+        <h2>У ролях</h2>
+        <ul class="cast">
+          @for (actor of cast(); track actor.id) {
+            <li>
+              @if (actor.profile_path) {
+                <img [src]="'https://image.tmdb.org/t/p/w185' + actor.profile_path" alt="" width="64" height="64" loading="lazy" />
+              } @else {
+                <span class="initial" aria-hidden="true">{{ actor.name.charAt(0) }}</span>
+              }
+              <span><strong>{{ actor.name }}</strong>{{ actor.character }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (recommended().length) {
+      <section>
+        <h2>Схожі фільми</h2>
+        <div class="grid">
+          @for (item of recommended(); track item.id) {<app-movie-card [movie]="item" />}
+        </div>
+      </section>
+    }
+
+    @if (reviews().length) {
+      <section>
+        <h2>Відгуки глядачів</h2>
+        @for (review of reviews(); track review.id) {
+          <details class="review">
+            <summary><strong>{{ review.author }}</strong> <span>{{ review.created_at | date: 'd MMMM yyyy' }}</span></summary>
+            <p lang="en">{{ review.content }}</p>
+          </details>
+        }
+      </section>
+    }
+  </div>
+} @else if (state().status === 'error') {
+  <div class="wrap">
+    <app-state-message heading="Не вдалося відкрити фільм" text="Можливо, його немає у базі або зникло з'єднання."
+      action="Спробувати ще раз" (act)="retry()" />
+  </div>
+} @else {
+  <div class="loading" aria-label="Завантаження"></div>
+}

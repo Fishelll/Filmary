@@ -1,16 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
-  let service: ThemeService;
+  afterEach(() => localStorage.clear());
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ThemeService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('перемикає тему і запамʼятовує вибір', () => {
+    localStorage.setItem('theme', 'light');
+    const theme = TestBed.inject(ThemeService);
+    theme.toggle();
+    expect(theme.isDark()).toBeTrue();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
   });
 });

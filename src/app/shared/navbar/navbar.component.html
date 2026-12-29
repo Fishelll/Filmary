@@ -1,51 +1,19 @@
-<nav class="navbar navbar-expand-lg fixed-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" [routerLink]="['/']">🎬 Filmary </a>
-
-    <!-- Тоглер мобільний  -->
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNav"
-      aria-controls="navbarNav"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
+<header class="bar">
+  <div class="wrap row">
+    <a class="brand" routerLink="/">Filmary</a>
+    <nav aria-label="Головне меню">
+      <a routerLink="/" routerLinkActive="on" ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }">Каталог</a>
+      <a routerLink="/calendar" routerLinkActive="on" ariaCurrentWhenActive="page">Прем'єри</a>
+      <a routerLink="/watchlist" routerLinkActive="on" ariaCurrentWhenActive="page">Мій список
+        @if (watchlist.count()) {<span class="count">{{ watchlist.count() }}</span>}</a>
+    </nav>
+    <button type="button" class="theme" (click)="theme.toggle()"
+      [attr.aria-label]="theme.isDark() ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+      </svg>
     </button>
-
-    <!-- Меню -->
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
-            Головна
-          </a>
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/calendar"
-            routerLinkActive="active"
-          >
-            Календар релізів
-          </a>
-        </li>
-      </ul>
-      <!-- Кнопка зміни теми -->
-      <button
-        class="btn btn-outline-secondary"
-        (click)="toggleTheme()"
-        title="Змінити тему"
-      >
-        🌓
-      </button>
-    </div>
   </div>
-</nav>
+</header>

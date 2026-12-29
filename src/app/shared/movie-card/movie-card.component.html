@@ -1,0 +1,27 @@
+@let film = movie();
+<article class="card">
+  <a [routerLink]="['/movie', film.id]">
+    <span class="poster">
+      @if (film.poster_path) {
+        <img [src]="'https://image.tmdb.org/t/p/w342' + film.poster_path" alt="" width="342" height="513" loading="lazy" />
+      } @else {
+        <span class="blank">{{ film.title }}</span>
+      }
+    </span>
+    <span class="title">{{ film.title }}</span>
+  </a>
+  <p class="meta">
+    @if (film.release_date) {
+      <span>{{ film.release_date | date: (fullDate() ? 'd MMMM' : 'yyyy') }}</span>
+    }
+    @if (film.vote_count) {
+      <span class="score"><span class="sr-only">Рейтинг </span>{{ film.vote_average | number: '1.1-1' }}</span>
+    }
+  </p>
+  <button type="button" class="save" [class.on]="saved()" [attr.aria-pressed]="saved()"
+    [attr.aria-label]="'Мій список: ' + film.title" (click)="toggle()">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M6 3h12v18l-6-5-6 5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+  </button>
+</article>

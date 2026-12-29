@@ -1,0 +1,91 @@
+@if (featured(); as film) {
+  <section class="hero">
+    <img [src]="'https://image.tmdb.org/t/p/w1280' + film.backdrop_path" alt="" />
+    <div class="wrap hero-text">
+      <h1>{{ film.title }}</h1>
+      <p>{{ film.overview }}</p>
+      <a class="btn" [routerLink]="['/movie', film.id]">Про фільм</a>
+    </div>
+  </section>
+}
+
+<div class="wrap page">
+  @if (!featured()) {
+    <h1>{{ filters().query ? 'Пошук: ' + filters().query : 'Каталог фільмів' }}</h1>
+  }
+
+  <form class="filters" role="search" (submit)="$event.preventDefault()">
+    <label class="wide">Назва
+      <input type="search" name="q" placeholder="Наприклад, Дюна" autocomplete="off"
+        [value]="searchText()" (input)="onSearch($any($event.target).value)" />
+    </label>
+    <label>Жанр
+      <select name="genre" (change)="setFilter({ genre: $any($event.target).value })">
+        <option value="" [selected]="!filters().genre">Усі жанри</option>
+        @for (genre of genres(); track genre.id) {
+          <option [value]="genre.id" [selected]="filters().genre === '' + genre.id">{{ genre.name }}</option>
+        }
+      </select>
+    </label>
+    <label>Рік
+      <select name="year" (change)="setFilter({ year: $any($event.target).value })">
+        <option value="" [selected]="!filters().year">Будь-який</option>
+        @for (year of years; track year) {
+          <option [value]="year" [selected]="filters().year === year">{{ year }}</option>
+        }
+      </select>
+    </label>
+    <!-- Пошук TMDB сортує за збігом, тому порядок обираємо лише без запиту. -->
+    @if (!filters().query) {
+      <label>Порядок
+        <select name="sort" (change)="setFilter({ sort: $any($event.target).value })">
+          @for (sort of sorts; track sort.value) {
+            <option [value]="sort.value" [selected]="filters().sort === sort.value">{{ sort.label }}</option>
+          }
+        </select>
+      </label>
+    }
+    @if (isFiltered()) {
+      <button type="button" class="btn quiet" (click)="reset()">Скинути</button>
+    }
+  </form>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="grid" aria-label="Завантаження">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {<div class="skeleton"></div>}
+      </div>
+    }
+    @case ('error') {
+      <app-state-message heading="Не вдалося завантажити фільми" text="Перевірте з'єднання і спробуйте ще раз."
+        action="Спробувати ще раз" (act)="retry()" />
+    }
+    @default {
+      @if (movies().length) {
+        <div class="grid">
+          @for (movie of movies(); track movie.id) {<app-movie-card [movie]="movie" />}
+        </div>
+      } @else if (!featured()) {
+        <app-state-message heading="Нічого не знайшлося" text="Спробуйте іншу назву або приберіть частину фільтрів.">
+          <button type="button" class="btn" (click)="reset()">Показати всі фільми</button>
+        </app-state-message>
+      }
+    }
+  }
+
+  @if (result(); as data) {
+    @if (data.total_pages > 1) {
+      <nav class="pager" aria-label="Сторінки">
+        @if (filters().page > 1) {
+          <a class="btn quiet" [routerLink]="[]" queryParamsHandling="merge"
+            [queryParams]="{ page: filters().page > 2 ? filters().page - 1 : null }">Попередня</a>
+        }
+        <span>{{ filters().page | number }} з {{ data.total_pages | number }}</span>
+        @if (filters().page < data.total_pages) {
+          <a class="btn quiet" [routerLink]="[]" queryParamsHandling="merge"
+            [queryParams]="{ page: filters().page + 1 }">Наступна</a>
+        }
+      </nav>
+    }
+  }
+</div>
