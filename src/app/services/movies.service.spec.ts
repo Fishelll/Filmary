@@ -83,8 +83,11 @@ describe('MoviesService', () => {
 
   it("прем'єри: відкидає минулі та без дати, решту сортує", () => {
     let ids: number[] = [];
-    service.getUpcoming('2026-01-10').subscribe((movies) => (ids = movies.map((m) => m.id)));
-    expectPath('/movie/upcoming').flush(page([
+    service.getUpcoming(new Date(2026, 0, 10)).subscribe((movies) => (ids = movies.map((m) => m.id)));
+    const request = expectPath('/discover/movie');
+    expect(request.request.params.get('primary_release_date.gte')).toBe('2026-01-10');
+    expect(request.request.params.get('primary_release_date.lte')).toBe('2026-04-10');
+    request.flush(page([
       film(1, { release_date: '2026-02-01' }), film(2, { release_date: '2026-01-09' }),
       film(3), film(4, { release_date: '2026-01-10' }),
     ]));

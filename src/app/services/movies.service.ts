@@ -16,6 +16,9 @@ const SEARCH_PAGES_FOR_GENRE = 5;
 const PICK_PAGES = 2;
 /** Поріг голосів, щоб у підбір не потрапляли фільми з кількома оцінками. */
 const PICK_MIN_VOTES = 200;
+/** Прем'єри: найпопулярніші фільми наступних трьох місяців. */
+const UPCOMING_DAYS = 90;
+const UPCOMING_PAGES = 3;
 
 @Injectable({ providedIn: 'root' })
 export class MoviesService {
@@ -85,11 +88,19 @@ export class MoviesService {
   }
 
   /** Прем'єри від сьогодні, від найближчої до найдальшої. */
-  getUpcoming(today = toIsoDate(new Date())): Observable<Movie[]> {
-    return this.get<Page<Movie>>('/movie/upcoming', { page: 1 }).pipe(
-      switchMap((first) =>
-        this.withMorePages(first, 3, (page) => this.get<Page<Movie>>('/movie/upcoming', { page })),
-      ),
+  getUpcoming(now = new Date()): Observable<Movie[]> {
+    const today = toIsoDate(now);
+    const last = new Date(now);
+    last.setDate(last.getDate() + UPCOMING_DAYS);
+    // /movie/upcoming підмішує повторні покази старих фільмів, тому шукаємо за датою першої прем'єри.
+    const params: Params = {
+      sort_by: 'popularity.desc',
+      'primary_release_date.gte': today,
+      'primary_release_date.lte': toIsoDate(last),
+    };
+    const load = (page: number) => this.get<Page<Movie>>('/discover/movie', { ...params, page });
+    return load(1).pipe(
+      switchMap((first) => this.withMorePages(first, UPCOMING_PAGES, load)),
       map((movies) =>
         movies
           .filter((movie) => !!movie.release_date && movie.release_date >= today)

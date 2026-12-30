@@ -6,9 +6,10 @@ const upstream = process.env.TMDB_URL ?? 'https://api.themoviedb.org/3';
 
 /** Відкриваємо лише ті адреси та параметри, які справді потрібні застосунку. */
 const allowedPath =
-  /^\/(genre\/movie\/list|discover\/movie|search\/movie|movie\/upcoming|movie\/\d+(\/reviews)?)$/;
+  /^\/(genre\/movie\/list|discover\/movie|search\/movie|movie\/\d+(\/reviews)?)$/;
 const allowedParams = [
-  'language', 'page', 'query', 'sort_by', 'primary_release_year', 'with_genres',
+  'language', 'page', 'query', 'sort_by', 'primary_release_year',
+  'primary_release_date.gte', 'primary_release_date.lte', 'with_genres',
   'with_runtime.gte', 'with_runtime.lte', 'vote_count.gte',
   'append_to_response', 'include_video_language',
 ];
