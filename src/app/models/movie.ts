@@ -13,6 +13,8 @@ export interface Movie {
   vote_average: number;
   vote_count: number;
   genre_ids?: number[];
+  /** Є в деталях і в демодобірці; списки TMDB тривалості не містять. */
+  runtime?: number | null;
 }
 
 export interface Page<T> {

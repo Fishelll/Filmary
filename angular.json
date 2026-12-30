@@ -51,6 +51,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "full": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.full.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -63,6 +71,10 @@
             },
             "development": {
               "buildTarget": "movie-catalog:build:development"
+            },
+            "full": {
+              "buildTarget": "movie-catalog:build:development,full",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

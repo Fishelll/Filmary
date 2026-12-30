@@ -60,6 +60,27 @@ describe('MoviesService', () => {
     expect(total).toBe(500);
   });
 
+  it('підбір: передає жанри, ліміт часу і поріг голосів одним discover', () => {
+    let ids: number[] = [];
+    service.findCandidates([53, 27, 80], 90).subscribe((movies) => (ids = movies.map((m) => m.id)));
+    const request = expectPath('/discover/movie');
+    expect(request.request.params.get('with_genres')).toBe('53|27|80');
+    expect(request.request.params.get('with_runtime.lte')).toBe('90');
+    expect(request.request.params.get('with_runtime.gte')).toBe('1');
+    expect(request.request.params.has('api_key')).toBeFalse();
+    request.flush(page([film(1), film(2)]));
+    expect(ids).toEqual([1, 2]);
+  });
+
+  it('підбір без обмеження не надсилає тривалість, а нуль читає як невідому', () => {
+    service.findCandidates([35], null).subscribe();
+    expect(expectPath('/discover/movie').request.params.has('with_runtime.lte')).toBeFalse();
+    let runtime: number | null | undefined;
+    service.getRuntime(5).subscribe((value) => (runtime = value));
+    expectPath('/movie/5').flush({ runtime: 0 });
+    expect(runtime).toBeNull();
+  });
+
   it("прем'єри: відкидає минулі та без дати, решту сортує", () => {
     let ids: number[] = [];
     service.getUpcoming('2026-01-10').subscribe((movies) => (ids = movies.map((m) => m.id)));

@@ -1,19 +1,30 @@
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, combineLatest, debounceTime, map, of, switchMap } from 'rxjs';
 import { LoadState, toLoadState } from '../../models/load-state';
 import { Genre, Movie, MovieFilters, Page } from '../../models/movie';
 import { MoviesService } from '../../services/movies.service';
+import { SearchBarService } from '../../services/search-bar.service';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { MovieCardComponent } from '../../shared/movie-card/movie-card.component';
 import { StateMessageComponent } from '../../shared/state-message/state-message.component';
+import { HeroComponent } from './hero/hero.component';
 
-const FIRST_YEAR = 1950;
+const HIGHLIGHTS = 4;
 
 @Component({
   selector: 'app-movie-list',
-  imports: [DecimalPipe, RouterLink, MovieCardComponent, StateMessageComponent],
+  imports: [
+    DecimalPipe,
+    NgTemplateOutlet,
+    RouterLink,
+    HeroComponent,
+    IconComponent,
+    MovieCardComponent,
+    StateMessageComponent,
+  ],
   templateUrl: './movie-list.component.html',
   styleUrl: './movie-list.component.css',
 })
@@ -23,11 +34,9 @@ export class MovieListComponent {
   private readonly router = inject(Router);
   private readonly attempt = signal(0);
   private readonly typed = new Subject<string>();
+  readonly searchBar = inject(SearchBarService);
 
-  readonly years = Array.from(
-    { length: new Date().getFullYear() - FIRST_YEAR + 1 },
-    (_, index) => String(new Date().getFullYear() - index),
-  );
+  readonly years = this.service.getYears();
   readonly sorts = [
     { value: '', label: 'Популярні' },
     { value: 'vote_average.desc', label: 'З високим рейтингом' },
@@ -61,26 +70,26 @@ export class MovieListComponent {
     { initialValue: { status: 'loading' } as LoadState<Page<Movie>> },
   );
 
-  readonly isFiltered = computed(() => {
+  /** Скільки фільтрів увімкнено, без пошукового запиту. */
+  readonly activeFilters = computed(() => {
     const { query, genre, year, sort } = this.filters();
-    return !!(query || genre || year || sort);
+    // Під час пошуку порядок не діє, тому його не рахуємо.
+    return [genre, year, query ? '' : sort].filter(Boolean).length;
   });
+  readonly isFiltered = computed(() => !!this.filters().query || this.activeFilters() > 0);
 
   readonly result = computed(() => {
     const state = this.state();
     return state.status === 'ready' ? state.data : null;
   });
+  readonly movies = computed(() => this.result()?.results ?? []);
 
-  /** Головний фільм показуємо лише на першій сторінці без фільтрів. */
-  readonly featured = computed(() => {
-    if (this.isFiltered() || this.filters().page > 1) return null;
-    return this.result()?.results.find((movie) => movie.backdrop_path && movie.overview) ?? null;
-  });
-
-  readonly movies = computed(() => {
-    const featuredId = this.featured()?.id;
-    return (this.result()?.results ?? []).filter((movie) => movie.id !== featuredId);
-  });
+  /** Чотири головні фільми показуємо лише на першій сторінці без фільтрів. */
+  readonly highlights = computed(() =>
+    this.isFiltered() || this.filters().page > 1
+      ? []
+      : this.movies().filter((film) => film.backdrop_path && film.overview).slice(0, HIGHLIGHTS),
+  );
 
   constructor() {
     this.typed
@@ -109,8 +118,14 @@ export class MovieListComponent {
     });
   }
 
-  reset(): void {
+  /** Прибирає фільтри; пошуковий запит лишається, якщо його не скидають окремо. */
+  resetFilters(): void {
+    this.setFilter({ genre: '', year: '', sort: '' });
+  }
+
+  resetAll(): void {
     this.searchText.set('');
+    this.searchBar.open.set(false);
     this.router.navigate([], { queryParams: {} });
   }
 

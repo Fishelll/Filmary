@@ -17,8 +17,8 @@ import { StateMessageComponent } from '../../shared/state-message/state-message.
       </div>
       @if (!watchlist.count()) {
         <app-state-message heading="Список поки порожній"
-          text="Натисніть закладку на постері, і фільм з'явиться тут. Список зберігається у цьому браузері.">
-          <a class="btn" routerLink="/">Обрати фільм</a>
+          text="Натисни закладку на постері, і фільм з’явиться тут. Список зберігається у цьому браузері.">
+          <a class="btn" routerLink="/pick">Підібрати фільм</a>
         </app-state-message>
       }
     </div>

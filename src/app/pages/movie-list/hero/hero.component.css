@@ -1,0 +1,31 @@
+/* Кадр завжди темний, тому кольори тексту тут не залежать від теми. */
+.hero { --accent-ink: #ffb721; position: relative; height: 500px; overflow: hidden; background: #051417; color: #f3f7f6; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 20 23 / .94), rgb(5 20 23 / .72) 34%, transparent 72%), linear-gradient(0deg, #051417, rgb(5 20 23 / .35) 22%, transparent 45%); }
+.hero-row { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; height: 100%; padding-bottom: 36px; }
+.hero-text { flex: 0 1 720px; min-width: 0; }
+.label { color: var(--accent-ink); font-size: 1rem; letter-spacing: .04em; text-transform: uppercase; }
+.hero h1 { margin-block: 8px 14px; font-size: clamp(1.75rem, 4.2vw, 3.75rem); line-height: 1.08; }
+.hero h1.long { font-size: clamp(1.4rem, 3.3vw, 3rem); }
+.overview { display: -webkit-box; max-width: 62ch; margin-block: 14px 24px; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero .btn.quiet { border-color: var(--accent); background: rgb(5 20 23 / .55); color: #f3f7f6; }
+.controls { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.controls > span { margin-right: 6px; }
+.controls button { display: grid; place-items: center; width: 46px; height: 46px; border: 1.5px solid rgb(243 247 246 / .6); border-radius: 50%; background: rgb(5 20 23 / .55); cursor: pointer; }
+.controls button:hover, .controls .next { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 740px) {
+  .hero { height: 440px; }
+  .hero > img { object-position: 60% 0; }
+  .hero::after { background: linear-gradient(0deg, #051417 4%, rgb(5 20 23 / .82) 38%, transparent 78%); }
+  .hero-row { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 12px; padding-bottom: 16px; }
+  .hero-text { flex: none; }
+  .hero h1 { font-size: clamp(1.625rem, 8vw, 2.25rem); }
+  .hero h1.long { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
+  .overview { display: none; }
+  .actions { flex-wrap: nowrap; margin-top: 16px; }
+  .actions .btn { flex: 1; padding-inline: 10px; }
+  .controls { justify-content: flex-end; }
+  .controls button { width: 44px; height: 44px; }
+}

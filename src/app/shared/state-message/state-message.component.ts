@@ -13,9 +13,9 @@ import { Component, input, output } from '@angular/core';
     </div>
   `,
   styles: `
-    .box { padding: 56px 0; max-width: 46ch; }
-    h2 { margin: 0 0 8px; font-size: 1.25rem; }
-    p { margin: 0 0 20px; color: var(--muted); }
+    .box { padding: 48px 0; max-width: 50ch; }
+    h2 { margin-bottom: 8px; font-size: 1.25rem; }
+    p { margin-bottom: 20px; color: var(--muted); }
   `,
 })
 export class StateMessageComponent {

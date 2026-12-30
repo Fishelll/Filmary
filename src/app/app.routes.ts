@@ -10,8 +10,13 @@ export const routes: Routes = [
       import('./pages/movie-details/movie-details.component').then((m) => m.MovieDetailsComponent),
   },
   {
+    path: 'pick',
+    title: 'Підбір · Filmary',
+    loadComponent: () => import('./pages/pick/pick.component').then((m) => m.PickComponent),
+  },
+  {
     path: 'calendar',
-    title: "Прем'єри · Filmary",
+    title: 'Прем’єри · Filmary',
     loadComponent: () =>
       import('./pages/calendar/calendar.component').then((m) => m.CalendarComponent),
   },

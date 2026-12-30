@@ -3,9 +3,14 @@
   <router-outlet />
 </main>
 <footer class="footer">
-  <p class="wrap">
-    Дані та зображення:
-    <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
-    This product uses the TMDB API but is not endorsed or certified by TMDB.
-  </p>
+  <div class="wrap">
+    @if (demo) {
+      <p>Демоверсія: 13 фільмів вбудовано у застосунок. Це стала добірка, а не жива стрічка TMDB.</p>
+    }
+    <p>
+      Дані та зображення:
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+      <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </p>
+  </div>
 </footer>

@@ -1,0 +1,39 @@
+@if (featured(); as film) {
+  <section class="hero" aria-label="У центрі уваги">
+    @for (item of [film]; track item.id) {
+      <img [src]="'https://image.tmdb.org/t/p/w1280' + item.backdrop_path" alt=""
+        (error)="$any($event.target).hidden = true" />
+    }
+    <div class="wrap hero-row">
+      <div class="hero-text">
+        <strong class="label">У центрі уваги</strong>
+        <div aria-live="polite">
+          <h1 [class.long]="film.title.length > 26">{{ film.title }}</h1>
+          <p class="meta-line">
+            @if (film.vote_count) {
+              <span class="rating"><app-icon name="star" [filled]="true" /><span class="sr-only">Рейтинг</span>{{ film.vote_average | number: '1.1-1' }}</span>
+            }
+            @if (film.release_date) {<span>{{ film.release_date.slice(0, 4) }}</span>}
+            @if (genre()) {<span>{{ genre() }}</span>}
+            @if (film.runtime) {<span>{{ film.runtime | runtime }}</span>}
+          </p>
+        </div>
+        <p class="overview">{{ film.overview }}</p>
+        <div class="actions">
+          <a class="btn" [routerLink]="['/movie', film.id]" [state]="inApp">Про фільм</a>
+          <button type="button" class="btn quiet" [attr.aria-pressed]="watchlist.has(film.id)"
+            (click)="watchlist.toggle(film)">
+            <app-icon name="bookmark" [filled]="watchlist.has(film.id)" />{{ watchlist.has(film.id) ? 'У списку' : 'До списку' }}
+          </button>
+        </div>
+      </div>
+      @if (films().length > 1) {
+        <div class="controls">
+          <span><span class="sr-only">Фільм </span><b>0{{ slide() + 1 }}</b> / 0{{ films().length }}</span>
+          <button type="button" aria-label="Попередній фільм" (click)="move(-1)"><app-icon name="left" /></button>
+          <button type="button" class="next" aria-label="Наступний фільм" (click)="move(1)"><app-icon name="right" /></button>
+        </div>
+      }
+    </div>
+  </section>
+}

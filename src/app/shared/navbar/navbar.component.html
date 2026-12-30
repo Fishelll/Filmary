@@ -1,19 +1,48 @@
 <header class="bar">
   <div class="wrap row">
-    <a class="brand" routerLink="/">Filmary</a>
-    <nav aria-label="Головне меню">
-      <a routerLink="/" routerLinkActive="on" ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }">Каталог</a>
-      <a routerLink="/calendar" routerLinkActive="on" ariaCurrentWhenActive="page">Прем'єри</a>
-      <a routerLink="/watchlist" routerLinkActive="on" ariaCurrentWhenActive="page">Мій список
-        @if (watchlist.count()) {<span class="count">{{ watchlist.count() }}</span>}</a>
+    <a class="brand" routerLink="/" aria-label="Filmary, на головну">
+      <app-icon name="film" />Filmary
+    </a>
+
+    <nav class="top" aria-label="Головне меню">
+      @for (section of sections; track section.path) {
+        <a [routerLink]="section.path" routerLinkActive="on" ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="match">
+          {{ section.label }}
+          @if (section.path === '/watchlist' && watchlist.count()) {
+            <span class="count">{{ watchlist.count() }}</span>
+          }
+        </a>
+        @if (hasCalendar && section.path === '/pick') {
+          <a routerLink="/calendar" routerLinkActive="on" ariaCurrentWhenActive="page">Прем’єри</a>
+        }
+      }
     </nav>
-    <button type="button" class="theme" (click)="theme.toggle()"
-      [attr.aria-label]="theme.isDark() ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
-      </svg>
-    </button>
+
+    <div class="tools">
+      @if (hasCalendar) {
+        <a class="tool phone" routerLink="/calendar" aria-label="Прем’єри"><app-icon name="calendar" /></a>
+      }
+      <button type="button" class="tool" aria-label="Пошук" (click)="search()">
+        <app-icon name="search" />
+      </button>
+      <button type="button" class="tool" (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'">
+        <app-icon [name]="theme.isDark() ? 'moon' : 'sun'" />
+      </button>
+    </div>
   </div>
 </header>
+
+<nav class="tabs" aria-label="Розділи">
+  @for (section of sections; track section.path) {
+    <a [routerLink]="section.path" routerLinkActive="on" ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="match">
+      <app-icon [name]="section.icon" />
+      <span>{{ section.label }}</span>
+      @if (section.path === '/watchlist' && watchlist.count()) {
+        <span class="count">{{ watchlist.count() }}</span>
+      }
+    </a>
+  }
+</nav>

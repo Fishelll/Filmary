@@ -1,5 +1,5 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { CurrencyPipe, DOCUMENT, DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -7,13 +7,24 @@ import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
 import { LoadState, toLoadState } from '../../models/load-state';
 import { MovieDetails, Review } from '../../models/movie';
 import { MoviesService } from '../../services/movies.service';
+import { NavigationService } from '../../services/navigation.service';
 import { WatchlistService } from '../../services/watchlist.service';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { MovieCardComponent } from '../../shared/movie-card/movie-card.component';
+import { RuntimePipe } from '../../shared/runtime.pipe';
 import { StateMessageComponent } from '../../shared/state-message/state-message.component';
 
 @Component({
   selector: 'app-movie-details',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, MovieCardComponent, StateMessageComponent],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    IconComponent,
+    MovieCardComponent,
+    RuntimePipe,
+    StateMessageComponent,
+  ],
   templateUrl: './movie-details.component.html',
   styleUrl: './movie-details.component.css',
 })
@@ -21,6 +32,7 @@ export class MovieDetailsComponent {
   private readonly service = inject(MoviesService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly attempt = signal(0);
+  private readonly navigation = inject(NavigationService);
   readonly watchlist = inject(WatchlistService);
 
   private readonly request$ = combineLatest([
@@ -51,25 +63,28 @@ export class MovieDetailsComponent {
   readonly countries = computed(() =>
     (this.movie()?.production_countries ?? []).map((country) => country.name).join(', '),
   );
-  readonly runtime = computed(() => {
-    const minutes = this.movie()?.runtime;
-    if (!minutes) return '';
-    const hours = Math.floor(minutes / 60);
-    return [hours && `${hours} год`, minutes % 60 && `${minutes % 60} хв`].filter(Boolean).join(' ');
-  });
 
-  readonly trailerUrl = computed(() => {
+  /** Стають null, якщо зображення немає або воно не завантажилося. */
+  readonly backdrop = linkedSignal(() => this.movie()?.backdrop_path ?? null);
+  readonly poster = linkedSignal(() => this.movie()?.poster_path ?? null);
+
+  readonly trailerKey = computed(() => {
     const trailers = (this.movie()?.videos.results ?? []).filter(
       (video) => video.site === 'YouTube' && video.type === 'Trailer' && /^[\w-]+$/.test(video.key),
     );
-    const trailer = trailers.find((video) => video.iso_639_1 === 'uk') ?? trailers[0];
-    // Ключ перевірено вище, тож адреса завжди веде на YouTube.
-    return trailer
-      ? this.sanitizer.bypassSecurityTrustResourceUrl(
-          `https://www.youtube-nocookie.com/embed/${trailer.key}`,
-        )
-      : null;
+    return (trailers.find((video) => video.iso_639_1 === 'uk') ?? trailers[0])?.key ?? null;
   });
+  /** Плеєр YouTube завантажуємо лише після натискання, для кожного фільму окремо. */
+  readonly playing = linkedSignal({ source: this.trailerKey, computation: () => false });
+  /** Сторінці, відкритій як файл, YouTube вбудованого плеєра не дає (помилка 153). */
+  readonly canEmbed = inject(DOCUMENT).location.protocol !== 'file:';
+  readonly watchUrl = computed(() => `https://www.youtube.com/watch?v=${this.trailerKey()}`);
+  readonly trailerUrl = computed(() =>
+    // Ключ перевірено вище, тож адреса завжди веде на YouTube.
+    this.sanitizer.bypassSecurityTrustResourceUrl(
+      `https://www.youtube-nocookie.com/embed/${this.trailerKey()}?autoplay=1`,
+    ),
+  );
 
   constructor() {
     const title = inject(Title);
@@ -77,6 +92,10 @@ export class MovieDetailsComponent {
       const movie = this.movie();
       if (movie) title.setTitle(`${movie.title} · Filmary`);
     });
+  }
+
+  back(): void {
+    this.navigation.back(['/']);
   }
 
   retry(): void {

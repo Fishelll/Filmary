@@ -1,5 +1,5 @@
 <div class="wrap page">
-  <h1>Найближчі прем'єри</h1>
+  <h1>Найближчі прем’єри</h1>
   @switch (state().status) {
     @case ('loading') {
       <div class="grid" aria-label="Завантаження">
@@ -7,7 +7,7 @@
       </div>
     }
     @case ('error') {
-      <app-state-message heading="Не вдалося завантажити прем'єри" text="Перевірте з'єднання і спробуйте ще раз."
+      <app-state-message heading="Не вдалося завантажити прем’єри" text="Перевір з’єднання і спробуй ще раз."
         action="Спробувати ще раз" (act)="retry()" />
     }
     @default {
@@ -19,7 +19,7 @@
           </div>
         </section>
       } @empty {
-        <app-state-message heading="Прем'єр поки немає" text="TMDB ще не опублікувала нових дат." />
+        <app-state-message heading="Прем’єр поки немає" text="TMDB ще не опублікувала нових дат." />
       }
     }
   }

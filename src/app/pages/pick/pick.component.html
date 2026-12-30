@@ -1,0 +1,132 @@
+<div class="wrap page" [class.wide]="step() === 'result'">
+  <h1>Що подивитись?</h1>
+
+  @if (step() !== 'result') {
+    <div class="progress">
+      <progress max="3" [value]="step()" aria-label="Прогрес підбору"></progress>
+      <span aria-hidden="true">{{ step() }}/3</span>
+      <span class="sr-only">Крок {{ step() }} з 3</span>
+    </div>
+  }
+
+  @switch (step()) {
+    @case ('1') {
+      <form (submit)="$event.preventDefault(); go('2')">
+        <h2 #heading id="question" tabindex="-1">Який у тебе настрій?</h2>
+        <div class="moods" role="radiogroup" aria-labelledby="question">
+          @for (option of moods; track option.key) {
+            <label class="mood" [class.on]="mood() === option.key">
+              <input class="sr-only" type="radio" name="mood" [value]="option.key"
+                [checked]="mood() === option.key" (change)="select({ mood: option.key })" />
+              <img [src]="'https://image.tmdb.org/t/p/w780' + option.backdrop" alt=""
+                (error)="$any($event.target).hidden = true" />
+              <span class="name">{{ option.name }}</span>
+              <span class="tick"><app-icon name="check" /></span>
+            </label>
+          }
+        </div>
+        <div class="buttons"><button class="btn" [disabled]="!mood()">Далі</button></div>
+      </form>
+    }
+    @case ('2') {
+      <form (submit)="$event.preventDefault(); go('3')">
+        <h2 #heading id="question" tabindex="-1">Скільки маєш часу?</h2>
+        <div class="options" role="radiogroup" aria-labelledby="question">
+          @for (option of times; track option.key) {
+            <label class="option" [class.on]="time() === option.key">
+              <input class="sr-only" type="radio" name="time" [value]="option.key"
+                [checked]="time() === option.key" (change)="select({ time: option.key })" />
+              <span><strong>{{ option.name }}</strong><small>{{ option.hint }}</small></span>
+              <span class="tick"><app-icon name="check" /></span>
+            </label>
+          }
+        </div>
+        <div class="buttons">
+          <button type="button" class="btn quiet" (click)="back('1')">Назад</button>
+          <button class="btn" [disabled]="!time()">Далі</button>
+        </div>
+      </form>
+    }
+    @case ('3') {
+      <form (submit)="$event.preventDefault(); go('result')">
+        <h2 #heading id="question" tabindex="-1">З ким дивишся?</h2>
+        <div class="options" role="radiogroup" aria-labelledby="question" aria-describedby="note">
+          @for (option of companies; track option.key) {
+            <label class="option" [class.on]="company() === option.key">
+              <input class="sr-only" type="radio" name="company" [value]="option.key"
+                [checked]="company() === option.key" (change)="select({ company: option.key })" />
+              <span><strong>{{ option.name }}</strong><small>{{ option.hint }}</small></span>
+              <span class="tick"><app-icon name="check" /></span>
+            </label>
+          }
+        </div>
+        <p class="note" id="note">Відповідь лише трохи змінює порядок фільмів. Вікові обмеження ми не перевіряємо.</p>
+        <div class="buttons">
+          <button type="button" class="btn quiet" (click)="back('2')">Назад</button>
+          <button class="btn" [disabled]="!company()">Підібрати</button>
+        </div>
+      </form>
+    }
+    @case ('result') {
+      <h2 #heading class="sr-only" tabindex="-1">Результат підбору</h2>
+      @if (found(); as pick) {
+        @let film = pick.movie;
+        <article class="result">
+          <div class="frame">
+            @if (image(); as path) {
+              <img [src]="'https://image.tmdb.org/t/p/w1280' + path" alt="" (error)="image.set(null)" />
+            } @else {
+              <app-icon name="film" />
+            }
+          </div>
+          <div class="info">
+            <div aria-live="polite">
+              <h3>{{ film.title }}</h3>
+              <p class="reason">{{ reason() }}</p>
+            </div>
+            <p class="meta-line">
+              @if (film.vote_count) {
+                <span class="rating"><app-icon name="star" [filled]="true" /><span class="sr-only">Рейтинг</span>{{ film.vote_average | number: '1.1-1' }}</span>
+              }
+              @if (film.release_date) {<span>{{ film.release_date.slice(0, 4) }}</span>}
+              @if (film.vote_count) {<span>голосів: {{ film.vote_count | number }}</span>}
+            </p>
+            <p class="overview">{{ film.overview || 'Опису українською поки немає.' }}</p>
+            <div class="actions">
+              <a class="btn" [routerLink]="['/movie', film.id]" [state]="inApp">Про фільм</a>
+              <button type="button" class="btn quiet" [attr.aria-pressed]="watchlist.has(film.id)"
+                (click)="watchlist.toggle(film)">
+                <app-icon name="bookmark" [filled]="watchlist.has(film.id)" />{{ watchlist.has(film.id) ? 'У списку' : 'До списку' }}
+              </button>
+              <button type="button" class="btn quiet" (click)="act('next')">Ще варіант</button>
+              <button type="button" class="btn quiet" (click)="go('1')">Змінити вибір</button>
+            </div>
+            <p class="note">Варіант {{ pick.position }} з {{ pick.total }}.@if (demo) { У демо шукаємо серед 13 фільмів.}</p>
+          </div>
+        </article>
+      } @else if (result()?.kind === 'exhausted') {
+        <app-state-message heading="Це були всі варіанти" text="Нових фільмів під ці умови немає. Можна переглянути їх спочатку або змінити відповіді.">
+          <div class="actions">
+            <button type="button" class="btn" (click)="go('1')">Змінити вибір</button>
+            <button type="button" class="btn quiet" (click)="act('restart')">Показати спочатку</button>
+          </div>
+        </app-state-message>
+      } @else if (result()?.kind === 'empty') {
+        <app-state-message heading="Нічого не вклалося у цей час"
+          [text]="time() === 'any' ? 'Під цей настрій фільмів не знайшлося.' : 'Можна зняти обмеження: настрій і компанія залишаться.'">
+          <div class="actions">
+            @if (time() !== 'any') {
+              <button type="button" class="btn" (click)="go('result', { time: 'any' })">Зняти обмеження</button>
+            }
+            <button type="button" class="btn quiet" (click)="go('1')">Змінити вибір</button>
+          </div>
+        </app-state-message>
+      } @else if (status() === 'error') {
+        <app-state-message heading="Не вдалося підібрати фільм" text="Перевір з’єднання і спробуй ще раз. Відповіді збережено."
+          action="Спробувати ще раз" (act)="act('current')" />
+      } @else {
+        <div class="result" role="status" aria-label="Шукаємо фільм"><div class="frame wait"></div></div>
+      }
+    }
+  }
+</div>

@@ -13,6 +13,8 @@ const details = {
 } satisfies MovieDetails;
 
 describe('MovieDetailsComponent', () => {
+  let refresh: () => void;
+
   function render(service: Partial<MoviesService>): HTMLElement {
     TestBed.configureTestingModule({
       providers: [
@@ -22,8 +24,9 @@ describe('MovieDetailsComponent', () => {
       ],
     });
     const fixture = TestBed.createComponent(MovieDetailsComponent);
-    fixture.detectChanges();
-    fixture.detectChanges();
+    refresh = () => fixture.detectChanges();
+    refresh();
+    refresh();
     return fixture.nativeElement;
   }
 
@@ -45,5 +48,21 @@ describe('MovieDetailsComponent', () => {
       getReviews: () => of([]),
     });
     expect(page.textContent).toContain('Спробувати ще раз');
+  });
+
+  it('завантажує плеєр лише після натискання і ховає кнопку без відео', () => {
+    const video = { key: 'abc_1', site: 'YouTube', type: 'Trailer', iso_639_1: 'uk' };
+    const page = render({
+      getDetails: () => of({ ...details, videos: { results: [video] } }),
+      getReviews: () => of([]),
+    });
+    expect(page.querySelector('iframe')).toBeNull();
+    page.querySelector<HTMLButtonElement>('.actions .btn')!.click();
+    refresh();
+    expect(page.querySelector('iframe')!.src).toContain('youtube-nocookie.com/embed/abc_1');
+
+    TestBed.resetTestingModule();
+    const silent = render({ getDetails: () => of(details), getReviews: () => of([]) });
+    expect(silent.querySelector('.actions')!.textContent).not.toContain('Трейлер');
   });
 });

@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { environment } from '../environments/environment';
+import { NavigationService } from './services/navigation.service';
 import { NavbarComponent } from './shared/navbar/navbar.component';
 
 @Component({
@@ -7,4 +9,10 @@ import { NavbarComponent } from './shared/navbar/navbar.component';
   imports: [RouterOutlet, NavbarComponent],
   templateUrl: './app.component.html',
 })
-export class AppComponent {}
+export class AppComponent {
+  readonly demo = !environment.apiUrl;
+
+  constructor() {
+    inject(NavigationService).watchScroll();
+  }
+}

@@ -4,12 +4,18 @@ import { Observable, catchError, forkJoin, map, of, shareReplay, switchMap, thro
 import { environment } from '../../environments/environment';
 import { Genre, Movie, MovieDetails, MovieFilters, Page, Review } from '../models/movie';
 
+const FIRST_YEAR = 1950;
+
 type Params = Record<string, string | number>;
 
 /** TMDB не віддає сторінки після 500-ї. */
 const MAX_PAGE = 500;
 /** Скільки сторінок пошуку переглядаємо, коли треба відфільтрувати за жанром. */
 const SEARCH_PAGES_FOR_GENRE = 5;
+/** Скільки сторінок discover беремо для підбору: до 40 кандидатів за два запити. */
+const PICK_PAGES = 2;
+/** Поріг голосів, щоб у підбір не потрапляли фільми з кількома оцінками. */
+const PICK_MIN_VOTES = 200;
 
 @Injectable({ providedIn: 'root' })
 export class MoviesService {
@@ -28,6 +34,12 @@ export class MoviesService {
     return this.genres$;
   }
 
+  /** Роки для фільтра, від поточного до найдавнішого. */
+  getYears(): string[] {
+    const current = new Date().getFullYear();
+    return Array.from({ length: current - FIRST_YEAR + 1 }, (_, index) => String(current - index));
+  }
+
   findMovies(filters: MovieFilters): Observable<Page<Movie>> {
     const query = filters.query.trim();
     if (!query) return this.discover(filters);
@@ -40,6 +52,29 @@ export class MoviesService {
       append_to_response: 'videos,credits,recommendations',
       include_video_language: 'uk,en',
     });
+  }
+
+  /** Лише тривалість: легший запит, ніж повна сторінка фільму. */
+  getRuntime(id: number): Observable<number | null> {
+    return this.get<{ runtime: number | null }>(`/movie/${id}`).pipe(
+      map((movie) => movie.runtime || null),
+    );
+  }
+
+  /** Кандидати для підбору: будь-який із жанрів і, якщо задано, жорсткий ліміт часу. */
+  findCandidates(genres: readonly number[], maxRuntime: number | null): Observable<Movie[]> {
+    const params: Params = {
+      with_genres: genres.join('|'),
+      sort_by: 'popularity.desc',
+      'vote_count.gte': PICK_MIN_VOTES,
+    };
+    if (maxRuntime) {
+      // У TMDB невідома тривалість записана як 0, тому відсікаємо її одразу.
+      params['with_runtime.gte'] = 1;
+      params['with_runtime.lte'] = maxRuntime;
+    }
+    const load = (page: number) => this.get<Page<Movie>>('/discover/movie', { ...params, page });
+    return load(1).pipe(switchMap((first) => this.withMorePages(first, PICK_PAGES, load)));
   }
 
   /** Українських відгуків майже немає, тому беремо англійські. */
@@ -108,8 +143,8 @@ export class MoviesService {
   }
 
   private get<T>(path: string, params: Params = {}): Observable<T> {
-    return this.http.get<T>(environment.tmdbBaseUrl + path, {
-      params: { api_key: environment.tmdbApiKey, language: 'uk-UA', ...params },
+    return this.http.get<T>(environment.apiUrl + path, {
+      params: { language: 'uk-UA', ...params },
     });
   }
 }
